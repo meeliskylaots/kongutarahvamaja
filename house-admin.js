@@ -129,11 +129,12 @@ function kRenderActivities(){
 }
 function kApplyPublic(){
   if(!kSite)return;
-  const t=kSite.texts;if(rooms[0]){rooms[0].text=t.hallDescription;rooms[0].capacity=t.hallCapacity;}
+  const t=kSite.texts;if(rooms[0]){rooms[0].text=t.hallDescription;rooms[0].capacity=t.hallCapacity;if(typeof renderPublicRoomChoice==='function'){rooms[0].included=String(t.included||'').split('\n').filter(Boolean);rooms[0].extra=t.extra||'';}}
   for(const key of ['homeTitle','homeDescription','homeNote','communityTitle','communityDescription','activitiesDescription'])if($(key)){if(key!=='homeTitle'||$(key).textContent!==t[key])$(key).textContent=t[key]};
   if($('contactAddress'))$('contactAddress').textContent=t.address;
   if($('contactPhone')){$('contactPhone').textContent=t.phone;$('contactPhone').href='tel:'+t.phone.replace(/[^\d+]/g,'');}
   if($('contactEmail')){$('contactEmail').textContent=t.email;$('contactEmail').href='mailto:'+t.email;}
+  if(typeof syncPublicContactLinks==='function')syncPublicContactLinks();
   const instant=HOUSE.publicBookingMode==='instant';
   $('submitBookingBtn').textContent=instant?'Broneeri ruum':'Saada broneeringusoov →';
   $('bookingConfirmationHint').textContent=instant?'Vaba aeg kinnitatakse kohe pärast kalendri ja puhvri kontrolli. Kinnituse saad e-postile. Kontaktandmed jäävad rahvamajale.':HOUSE.contractMode==='required'?'Päring saadetakse rahvamajale ülevaatamiseks. Rahvamaja koostab ruumi kasutamise lepingu ja saadab selle e-postile kinnitamiseks. Broneering kinnitub pärast lepingu kinnitamist.':'Päring saadetakse rahvamajale kinnitamiseks. Avalikus kalendris näidatakse menetluses aega neutraalselt, ilma sinu kontaktandmeteta.';
@@ -150,6 +151,7 @@ function kApplyPublic(){
   const serviceDisclosure=document.querySelector('#bookingForm .service-options')?.closest('details');
   if(serviceDisclosure)serviceDisclosure.open=pricedServices.length>0;
   updateQuote();renderBookingRoomInfo();renderBookingCalendar();
+  if(typeof renderPublicRoomChoice==='function'&&$('view-rooms')?.classList.contains('active'))renderRooms();
   document.querySelectorAll('.calendar-explanation').forEach(el=>{if(el.closest('.booking-calendar-panel')){const room=rooms.find(r=>r.id===$('bookRoom').value)||kPrimaryRoom();const minHours=(room?.minimumMinutes||kMinimumHours()*60)/60;el.textContent=`${room?.name||'Ruumi'} saadavus kell ${HOUSE.calendar.dayStart}–${HOUSE.calendar.dayEnd} koos puhvriga.${minHours>0?' Vaba vahemik peab olema vähemalt '+minHours+' tundi.':''}`;}});
 }
 getQuote=function(){
@@ -163,9 +165,12 @@ getQuote=function(){
   const startMs=startDate&&start?new Date(startDate+'T'+start+':00').getTime():NaN,endMs=endDate&&end?new Date(endDate+'T'+end+':00').getTime():NaN;
   const valid=Number.isFinite(startMs)&&Number.isFinite(endMs)&&endMs>startMs;
   const hours=valid?Math.ceil((endMs-startMs)/3600000):0;
-  const roomCost=outdoor?0:hours*hourly,selected=[];
+  // Opt-in room package: only pages supplying the exact package helper use it.
+  const packagePrice=valid&&typeof roomDayPackage==='function'?roomDayPackage(room,startDate,endDate,start,end):null;
+  const dayPackage=packagePrice!==null;
+  const roomCost=dayPackage?packagePrice:outdoor?0:hours*hourly,selected=[];
   selected.push(...selectedBookingServices(p,community,hours));
-  const servicesTotal=selected.reduce((a,x)=>a+x.total,0);return{valid,hours,hourly,community,outdoor,room,roomCost,selected,servicesTotal,total:roomCost+servicesTotal};
+  const servicesTotal=selected.reduce((a,x)=>a+x.total,0);return{valid,hours,hourly,community,outdoor,room,roomCost,selected,servicesTotal,total:roomCost+servicesTotal,dayPackage};
 };
 checkAvailability=function(entries=bookingDayEntries){
   const startDate=$('bookDate')?.value||'',endDate=$('bookEndDate')?.value||startDate,start=$('startTime')?.value||'',end=$('endTime')?.value||'';
@@ -185,7 +190,7 @@ checkAvailability=function(entries=bookingDayEntries){
   else{status.textContent='Aeg on esialgu vaba. Ruumi hõivatus algab '+clock(proposedStart)+' ja lõpeb '+clock(proposedEnd)+'.';status.classList.remove('error');daily.textContent='Valitud aeg sobib. Kattuvusi kontrollitakse uuesti enne salvestamist.';daily.classList.remove('error');button.disabled=false;}
 };
 updateQuote=function(){
-  if(!kSite)return kLegacy.updateQuote();const p=kSite.prices;syncBookingServices(p);syncRentalBooking();const q=getQuote(),room=q.room||rooms.find(r=>r.id===$('bookRoom').value)||kPrimaryRoom();
+  if(!kSite)return kLegacy.updateQuote();if(typeof renderPublicRoomChoice==='function')renderPublicRoomChoice();const p=kSite.prices;syncBookingServices(p);syncRentalBooking();const q=getQuote(),room=q.room||rooms.find(r=>r.id===$('bookRoom').value)||kPrimaryRoom();
   const communityRate=Number.isFinite(room?.pricing?.community)?room.pricing.community:(room?.id===kPrimaryRoom()?.id?p.community:null);
   const commercialRate=Number.isFinite(room?.pricing?.commercial)?room.pricing.commercial:(room?.id===kPrimaryRoom()?.id?p.commercial:null);
   $('communityRateCard').querySelector('strong').textContent=`Kogukonnasõbralik kasutus ${Number.isFinite(communityRate)?kMoney(communityRate)+' €/h':'kokkuleppel'}`;
@@ -194,10 +199,11 @@ updateQuote=function(){
   $('serviceSound').closest('label').querySelector('b').textContent=kMoney(p.sound)+' € / üritus';
   $('serviceLights').closest('label').querySelector('b').textContent=kMoney(p.lights)+' € / üritus';
   $('technicianRate').textContent=`${kMoney(q.community?p.technicianCommunity:p.technicianCommercial)} € / h, vähemalt ${p.technicianMinimum} h`;
-  $('quoteBox').innerHTML=`<h3>Hinna arvestus</h3><div class="quote-row"><span>Ruumirent ${q.outdoor?'':`${kMoney(q.hourly)} €/h × ${q.hours} h`}</span><strong>${q.outdoor?'Kokkuleppel':q.valid?euro(q.roomCost):'—'}</strong></div>${q.selected.map(x=>`<div class="quote-row"><span>${esc(x.label)}</span><strong>${x.mode==='agreement'?'Kokkuleppel':euro(x.total)}</strong></div>`).join('')}<div class="quote-row quote-total"><span>${HOUSE.publicBookingMode==='instant'?'Kokku':'Hinnanguline summa'}</span><strong>${q.valid?euro(q.total):'—'}</strong></div><p class="quote-note">${q.outdoor?'Valitud ruumi hind lepitakse eraldi kokku. ':''}${HOUSE.servicesMode==='request'?'Hinnakirjata tehnika ja muud lisavajadused hinnastab rahvamaja eraldi. ':''}Arvestus kehtiva hinnakirja järgi; erandid ja lõpliku summa kinnitab rahvamaja.</p>`;
+  $('quoteBox').innerHTML=`<h3>Hinna arvestus</h3><div class="quote-row"><span>Ruumirent ${q.dayPackage?'· päevapakett':q.outdoor?'':`${kMoney(q.hourly)} €/h${q.valid?' × '+q.hours+' h':''}`}</span><strong>${q.outdoor?'Kokkuleppel':q.valid?euro(q.roomCost):'—'}</strong></div>${q.selected.map(x=>`<div class="quote-row"><span>${esc(x.label)}</span><strong>${x.mode==='agreement'?'Kokkuleppel':euro(x.total)}</strong></div>`).join('')}<div class="quote-row quote-total"><span>${HOUSE.publicBookingMode==='instant'?'Kokku':'Hinnanguline summa'}</span><strong>${q.valid?euro(q.total):'—'}</strong></div><p class="quote-note">${q.dayPackage?'Päevapaketi hind kehtib valitud ajavahemikule. ':''}${q.outdoor?'Valitud ruumi hind lepitakse eraldi kokku. ':''}${HOUSE.servicesMode==='request'?'Hinnakirjata tehnika ja muud lisavajadused hinnastab rahvamaja eraldi. ':''}Arvestus kehtiva hinnakirja järgi; erandid ja lõpliku summa kinnitab rahvamaja.</p>`;
 };
 renderBookingRoomInfo=function(){
   if(!kSite)return kLegacy.renderBookingRoomInfo();
+  if(typeof renderPublicRoomChoice==='function')renderPublicRoomChoice();
   const room=rooms.find(r=>r.id===$('bookRoom').value)||kPrimaryRoom();if(!room)return;
   const t=kSite.texts,p=kSite.prices,isPrimary=room.id===kPrimaryRoom()?.id,community=$('clientType').value==='community';
   const configuredRate=community?room?.pricing?.community:room?.pricing?.commercial;
@@ -207,8 +213,8 @@ renderBookingRoomInfo=function(){
   const minimum=(room.minimumMinutes||Math.round((isPrimary?p.minimumHours:1)*60))/60;
   const included=isPrimary?t.included.split('\n').filter(Boolean):(room.included||[]);
   const extra=isPrimary?t.extra:(room.extra||'');
-  const dayPackage=Number.isFinite(room?.dayPrice)?`<div class="status-msg" style="margin-top:14px"><strong>Päevapakett ${kMoney(room.dayPrice)} €</strong><br>${esc(room.dayLabel||'Päevapaketi tingimused täpsustab rahvamaja.')} Päevapaketi soovi korral märgi see sündmuse kirjeldusse; juhataja kinnitab üle südaöö aja eraldi.</div>`:'';
-  $('bookingRoomInfo').innerHTML=`<details class="booking-extra"><summary>${esc(room.name)}: ruumi info</summary><p class="muted">${esc(description||'')}</p><div class="booking-data-grid">${[['Mahutavus',capacity||'—'],['Hind',Number.isFinite(rate)?kMoney(rate)+' € / h':'Kokkuleppel'],['Miinimum',minimum+' h'],['Puhver',(room.buffer||60)+' min']].map(([label,value])=>`<div class="booking-data"><small>${label}</small><strong>${esc(value)}</strong></div>`).join('')}</div>${dayPackage}${HOUSE.feeNote?`<p class="hint">${esc(HOUSE.feeNote)}</p>`:''}${included.length?'<h3>Rendi hinna sees</h3><ul class="booking-include-list">'+included.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':''}${extra?'<h3>Eraldi kokkuleppel / lisainfo</h3><p>'+esc(extra)+'</p>':''}</details>`;
+  const dayPackage=Number.isFinite(room?.dayPrice)?`<div class="status-msg" style="margin-top:14px"><strong>Päevapakett ${kMoney(room.dayPrice)} €</strong><br>${esc(room.dayLabel||'Päevapaketi tingimused täpsustab rahvamaja.')} ${room.dayPackageStart?'Vali päevapakett broneerimisvormis.':'Päevapaketi soovi korral märgi see sündmuse kirjeldusse; juhataja kinnitab üle südaöö aja eraldi.'}</div>`:'';
+  $('bookingRoomInfo').innerHTML=`<details class="booking-extra"><summary>${esc(room.name)}: ruumi info</summary><p class="muted">${esc(description||'')}</p><div class="booking-data-grid">${[['Mahutavus',capacity||'—'],...(room.areaM2?[['Pindala',room.areaM2]]:[]),['Hind',Number.isFinite(rate)?kMoney(rate)+' € / h':'Kokkuleppel'],['Miinimum',minimum+' h'],['Puhver',(room.buffer||60)+' min']].map(([label,value])=>`<div class="booking-data"><small>${label}</small><strong>${esc(value)}</strong></div>`).join('')}</div>${dayPackage}${HOUSE.feeNote?`<p class="hint">${esc(HOUSE.feeNote)}</p>`:''}${included.length?'<h3>Rendi hinna sees</h3><ul class="booking-include-list">'+included.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':''}${extra?'<h3>Eraldi kokkuleppel / lisainfo</h3><p>'+esc(extra)+'</p>':''}</details>`;
 };
 submitBooking=async function(ev){
   if(!kSite)return kLegacy.submitBooking(ev);ev.preventDefault();const button=$('submitBookingBtn');if(button.disabled)return;button.disabled=true;kNotice('bookingMessage',HOUSE.publicBookingMode==='instant'?'Kontrollin ja kinnitan broneeringut…':'Kontrollin aega ja saadan broneeringusoovi…');
@@ -222,7 +228,7 @@ submitBooking=async function(ev){
       selectedServiceIds:rentalSelectedIds(),
       selectedServices:(q.selected||[]).map(x=>({label:x.label,total:Number(x.total)||0})),
       roomCost:Number(q.roomCost)||0,servicesTotal:Number(q.servicesTotal)||0,estimatedTotal:Number(q.total)||0,
-      quoteNote:[q.outdoor?'Valitud ruumi hind täpsustatakse eraldi.':'',HOUSE.servicesMode==='request'?'Hinnakirjata tehnika ja muud lisavajadused hinnastab rahvamaja eraldi.':'','Broneerimisel kuvatud hinnainfo on esialgne; lõpliku hinna kinnitab rahvamaja.'].filter(Boolean).join(' ')
+      quoteNote:[q.dayPackage?'Valitud päevapakett '+kMoney(q.roomCost)+' € ('+q.room.dayPackageStart+'–'+q.room.dayPackageEnd+').':'',q.outdoor?'Valitud ruumi hind täpsustatakse eraldi.':'',HOUSE.servicesMode==='request'?'Hinnakirjata tehnika ja muud lisavajadused hinnastab rahvamaja eraldi.':'','Broneerimisel kuvatud hinnainfo on esialgne; lõpliku hinna kinnitab rahvamaja.'].filter(Boolean).join(' ')
     });
     kNotice('bookingMessage',`${result.message} Broneeringu number: ${result.bookingId}. ${result.warning||''}`);
     $('bookingForm').reset();$('bookDate').value=etDate();if($('bookEndDate'))$('bookEndDate').value=etDate();bookingCalendarMonth=etDate().slice(0,7);await loadBookingSchedule(true)

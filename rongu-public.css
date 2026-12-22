@@ -1,0 +1,174 @@
+/* Public Rõngu page: keeps the existing shared staff workspace and palette. */
+html{min-height:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1}
+.view.active{animation:none}
+.view h1[tabindex="-1"]:focus{outline:none}
+:focus-visible{outline:2px solid var(--teal-dark);outline-offset:3px}
+.mobile-contact{display:none}
+.nav button,.nav .staff-button{font-size:14px;min-height:44px}
+.nav button.active{box-shadow:inset 0 -2px var(--teal)}
+.topbar-inner{height:64px}
+.brand-copy strong{font-size:15px}
+.brand-copy small{font-size:12px}
+.house-switcher{font-size:13px;max-width:180px}
+.view:not(#view-login){font-size:16px;line-height:1.55}
+.view:not(#view-login) .page-head h1{font-size:clamp(28px,3vw,36px);line-height:1.16}
+.view:not(#view-login) .page-head p{font-size:15px}
+.view:not(#view-login) .section-head h2{font-size:clamp(21px,2.4vw,27px);line-height:1.25}
+.view:not(#view-login) .section-head p,.view:not(#view-login) .hint{font-size:13px;line-height:1.5}
+.view:not(#view-login) .button{font-size:14px;min-height:44px}
+.view:not(#view-login) .text-link{font-size:14px;min-height:44px;display:inline-flex;align-items:center;text-align:left}
+.view:not(#view-login) .panel,.view:not(#view-login) .form-card{padding:18px}
+.view:not(#view-login) .field span{font-size:14px;line-height:1.4;margin-bottom:6px}
+.view:not(#view-login) .field input,.view:not(#view-login) .field select,.view:not(#view-login) .field textarea{min-height:44px;font-size:16px}
+.view:not(#view-login) .field textarea{min-height:102px}
+.view:not(#view-login) .form-card h2,.view:not(#view-login) .panel h2{font-size:19px}
+.view:not(#view-login) .status-msg{font-size:14px;line-height:1.5}
+.view:not(#view-login) .quote-note{font-size:13px;line-height:1.5}
+.view:not(#view-login) .quote-row{font-size:15px}
+.view:not(#view-login) .quote-total{font-size:18px}
+.view:not(#view-login) .card-body h3,.view:not(#view-login) .event-card h3{font-size:18px;line-height:1.3}
+.view:not(#view-login) .card-body p,.view:not(#view-login) .event-card p,
+.view:not(#view-login) .collective-detail{font-size:14px;line-height:1.45}
+.view:not(#view-login) .collective-contact a{font-size:14px;overflow-wrap:anywhere}
+.view:not(#view-login) .empty-card,.view:not(#view-login) .loading{font-size:15px}
+.view:not(#view-login) .calendar-nav button{width:44px;height:44px}
+.view:not(#view-login) .calendar-weekdays span,.view:not(#view-login) .availability-legend{font-size:12px}
+.view:not(#view-login) .calendar-explanation,.view:not(#view-login) .calendar-load-state{font-size:12px}
+.view:not(#view-login) .calendar-day{min-width:0;height:52px;padding:4px 1px}
+.view:not(#view-login) .calendar-day .day-number{font-size:15px}
+.view:not(#view-login) .calendar-day .day-availability{font-size:11px;white-space:normal;overflow-wrap:anywhere;line-height:1.05}
+.view:not(#view-login) .calendar-day.availability-past .day-availability{display:none}
+.view:not(#view-login) .calendar-day:disabled{color:#7d8c85}
+.view:not(#view-login) .schedule-head{font-size:14px}
+.view:not(#view-login) .schedule li{font-size:14px}
+.view:not(#view-login) .badge{font-size:12px}
+.view:not(#view-login) .booking-extra>summary{font-size:15px;min-height:44px}
+.view:not(#view-login) .quote-box{padding:15px}
+.view:not(#view-login) .quote-box h3{font-size:16px}
+/* Homepage: no stock building or invented locality photo. The editor's photo appears when populated. */
+#view-home .hero{grid-template-columns:1fr;padding:30px 0 20px;gap:24px}
+#view-home .hero:has(.hero-art.photo){grid-template-columns:1.2fr .8fr}
+#view-home .hero h1{font-size:clamp(34px,4vw,49px);line-height:1.14;margin:0 0 12px;letter-spacing:-.04em}
+#view-home .hero-copy{display:block;font-size:16px;color:#52696d;margin:0;max-width:650px}
+#view-home .hero-art:not(.photo){display:none}
+#view-home .hero-art.photo{display:block;min-height:200px;height:230px;border-radius:20px;order:0}
+#view-home .home-services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 28px}
+.home-services .quick-card{min-height:104px;display:flex;align-items:center;justify-content:space-between;padding:18px;gap:12px}
+.home-services .quick-card strong{font-family:Manrope,sans-serif;font-size:17px}
+.home-services .quick-card small{font-size:13px;line-height:1.4}
+.home-services .quick-arrow{font-size:23px;font-weight:600;flex:none;color:var(--teal)}
+.home-services .primary{background:var(--teal);color:white;border-color:var(--teal)}
+.home-services .primary:hover{background:var(--teal-dark)}
+.home-services .primary small{color:#e6f2ec}
+.home-services .primary .quick-arrow{color:white}
+.home-agenda-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:30px;align-items:start;padding-top:6px;padding-bottom:6px}
+.home-agenda-grid .section-head{align-items:flex-start;gap:12px;flex-wrap:wrap}
+#homeEvents,#homeUpcoming{grid-template-columns:1fr;gap:10px}
+#homeEvents>.empty-card,#homeUpcoming>.empty-card{background:transparent;box-shadow:none;border:0;padding:4px 0}
+#homeEvents>.empty-card .text-link,#homeUpcoming>.empty-card .text-link{display:flex;width:fit-content;margin-top:3px}
+#view-home .home-about .info-card{padding:16px 20px;gap:16px}
+#view-home .home-about .info-card strong{display:block;font-size:16px}
+#view-home .home-about .info-card .row-actions{display:flex}
+/* Room cards compare price, area and capacity; actual galleries remain editable. */
+#view-rooms .room-grid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.rongu-room-card{display:flex;flex-direction:column}
+.rongu-room-card .card-body{display:flex;flex-direction:column;flex:1;padding:18px}
+.room-photo-button{position:relative;display:block;width:100%;padding:0;border:0;background:#e8f1e9;text-align:left;overflow:hidden;cursor:pointer}
+.room-photo-button img{display:block;width:100%;height:190px;object-fit:cover}
+.room-photo-button span{position:absolute;bottom:10px;right:10px;background:#fffefa;color:var(--ink);border-radius:8px;padding:7px 10px;font-size:13px;font-weight:700}
+.room-title-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:7px;flex-wrap:wrap}
+.room-title-line h3{margin:0}
+.room-price{font:800 17px Manrope,sans-serif;color:var(--teal-dark);white-space:nowrap}
+.room-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:15px 0}
+.room-facts>div{background:var(--mint);border-radius:9px;padding:9px 10px}
+.room-facts dt{font-size:12px;color:#52696d}
+.room-facts dd{font-size:14px;font-weight:700;margin:3px 0 0}
+.rongu-room-card .card-body .room-package{font-weight:700;color:var(--teal-dark);margin:0 0 10px}
+.rongu-room-card .card-body .room-included{margin:0 0 10px}
+.rongu-room-card .row-actions{margin-top:auto;padding-top:12px}
+.rongu-room-card .row-actions .button{width:100%}
+.activity-official{margin-top:12px;color:var(--teal-dark)}
+/* Booking sequence follows reading order: room, date, time, price, contact. */
+#view-booking .booking-room-picker{display:grid;grid-template-columns:minmax(180px,1.05fr) minmax(0,1fr) auto;align-items:center;gap:14px;margin-bottom:16px}
+.booking-room-picker .field{margin:0}
+#bookingRoomSummary{font-size:14px;color:var(--teal-dark);font-weight:600}
+#view-booking .booking-layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:18px}
+#view-booking .booking-side{min-width:0}
+#bookingRoomInfo{margin:16px 0 0}
+#bookingRoomInfo .booking-data strong{font-size:14px}
+#bookingRoomInfo .booking-data small{font-size:12px}
+.day-package-offer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:13px;background:var(--mint);border:1px solid var(--line);border-radius:12px;margin:12px 0}
+.day-package-offer strong{font-size:16px}
+.day-package-offer .hint{margin:4px 0 0}
+.day-package-offer .button{flex:none}
+.booking-form-panel .booking-datetime .field{grid-template-columns:55px minmax(0,1fr)}
+#view-booking .booking-form-panel .field span{margin-bottom:0}
+#view-booking .booking-form-panel .field:not(.booking-datetime>.field) span{margin-bottom:6px}
+#view-ideas .idea-optional{margin:16px 0}
+#view-ideas .idea-optional summary{margin-bottom:8px}
+#view-ideas .idea-explanation{padding:18px}
+#view-ideas .idea-explanation p{font-size:14px}
+.footer strong{font-size:15px}
+.footer p,.footer a{font-size:13px;line-height:1.5}
+.footer-contact{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:8px}
+.footer-contact a{overflow-wrap:anywhere}
+@media(max-width:1100px){
+  .mobile-contact{display:block;flex:0 0 auto;min-height:44px;font-size:13px;font-weight:700;padding:8px 6px}
+  .mobile-contact.active{color:var(--teal-dark);background:var(--mint);border-radius:8px}
+  .mobile-nav button{font-size:12px;padding:6px 1px;line-height:1.15}
+  .mobile-nav button span{font-size:19px}
+}
+@media(max-width:900px){
+  #view-home .home-services{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #view-rooms .room-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #view-booking .booking-room-picker{grid-template-columns:1fr 1fr}
+  #view-booking .booking-room-picker>.text-link{grid-column:1/-1;min-height:36px}
+}
+@media(max-width:760px){
+  .topbar-inner{height:auto;min-height:64px}
+  #view-home .hero{padding:22px 0 18px}
+  #view-home .hero:has(.hero-art.photo){grid-template-columns:1fr;gap:16px}
+  #view-home .hero-art.photo{height:190px;min-height:0}
+  #view-home .hero h1{font-size:34px}
+  #view-home .hero-copy{font-size:15px}
+  #view-home .home-services{margin-bottom:24px}
+  .home-services .quick-card{min-height:94px;padding:13px;gap:8px}
+  .home-services .quick-card strong{font-size:16px}
+  .home-services .quick-card small{font-size:12px}
+  .home-services .quick-arrow{font-size:19px}
+  .home-agenda-grid{grid-template-columns:1fr;gap:24px}
+  #view-home .home-about .info-card{padding:16px;gap:8px;background:var(--mint)}
+  #view-home .home-about .info-card .row-actions{width:100%;flex-wrap:wrap}
+  #view-home .home-about .info-card .button{flex:1}
+  #view-rooms .room-grid{grid-template-columns:1fr}
+  #view-booking .booking-room-picker{grid-template-columns:1fr;gap:7px;padding:15px}
+  #view-booking .booking-room-picker>.text-link{grid-column:auto}
+  #view-booking .booking-layout{display:flex;flex-direction:column}
+  #view-booking .booking-side{display:contents}
+  #view-booking .booking-calendar-panel{order:0;width:100%}
+  #view-booking .booking-form-panel{order:1;width:100%}
+  #bookingRoomInfo{order:2;width:100%;margin:0}
+  #view-booking .booking-form-panel .booking-datetime>.field{display:block}
+  #view-booking .booking-form-panel .booking-datetime>.field>span{display:block;margin-bottom:6px}
+  #view-booking .booking-layout .form-card,#view-booking .booking-layout .panel{padding:14px}
+  .view:not(#view-login) .calendar-day{height:49px;min-height:49px}
+  .view:not(#view-login) .calendar-day .day-availability{font-size:10px}
+  .footer{padding-bottom:115px}
+}
+@media(max-width:390px){
+  .brand-copy strong{font-size:13px}
+  .brand-copy small{font-size:10px}
+  .mobile-staff,.mobile-contact{font-size:12px;padding:7px 3px}
+  .topbar-inner{gap:6px}
+  .mobile-nav button{font-size:10.5px}
+  .home-services .quick-card{padding:11px;min-height:96px}
+  .home-services .quick-card strong{font-size:15px}
+  .home-services .quick-card small{font-size:12px}
+  .home-services .quick-arrow{font-size:16px}
+  .view:not(#view-login) .calendar-day .day-availability{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+.price-policy a,.activity-official a{color:var(--teal-dark);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+#view-rooms .page-head .price-policy{margin-top:10px;font-size:14px}
